@@ -1,0 +1,2 @@
+experiment_id,system,model,n_cases,strict_acc_pct,partial_acc_pct,component_acc_pct,mean_case_sec,p50_case_sec,wall_clock_sec,mean_tokens,llm_fallback_cases,llm_error_cases
+E01_stage1_smoke10,Market/cloudbed-1,Qwen/Qwen3-14B-AWQ,10,30.0,50.0,50.0,17.52,17.27,115.0,23960.3,0,0

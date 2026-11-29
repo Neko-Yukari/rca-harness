@@ -1,0 +1,31 @@
+llm:
+  provider: openai_compatible
+  api: chat
+  thinking_style: none
+  base_url: http://127.0.0.1:8000/v1
+  api_key: EMPTY
+  model: qwen3-14b-awq
+  temperature: 0.0
+  thinking: false
+  timeout: 180.0
+  max_retries: 3
+  backoff_base: 1.5
+agent:
+  max_steps: 16
+  save_trajectory: true
+run:
+  workers: 4
+  output_dir: ./work/evirca_runs
+  resume: true
+vllm:
+  hf_model_id: Qwen/Qwen3-14B-AWQ
+  served_model_name: qwen3-14b-awq
+  port: 8000
+  quantization: awq_marlin
+  kv_cache_dtype: fp8
+  enable_thinking: false
+  tool_call_parser: hermes
+experiment:
+  id: E01_stage1_smoke10
+  system: Market/cloudbed-1
+  limit: 10

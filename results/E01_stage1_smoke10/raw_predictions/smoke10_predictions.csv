@@ -1,0 +1,86 @@
+row_id,prediction
+0,"{
+    ""1"": {
+        ""root cause occurrence datetime"": ""2022-03-20 09:09:00"",
+        ""root cause component"": ""shippingservice-1"",
+        ""root cause reason"": ""container memory load""
+    }
+}"
+1,"{
+    ""1"": {
+        ""root cause occurrence datetime"": ""2022-03-20 09:55:00"",
+        ""root cause component"": ""emailservice-0"",
+        ""root cause reason"": ""container memory load""
+    }
+}"
+2,"{
+    ""1"": {
+        ""root cause occurrence datetime"": ""2022-03-20 10:09:00"",
+        ""root cause component"": ""node-3"",
+        ""root cause reason"": ""node CPU spike""
+    }
+}"
+3,"{
+    ""1"": {
+        ""root cause occurrence datetime"": ""2022-03-20 10:39:00"",
+        ""root cause component"": ""frontend2-0"",
+        ""root cause reason"": ""container memory load""
+    }
+}"
+4,"{
+    ""1"": {
+        ""root cause occurrence datetime"": ""2022-03-20 11:20:00"",
+        ""root cause component"": ""shippingservice-1"",
+        ""root cause reason"": ""container memory load""
+    }
+}"
+5,"{
+    ""1"": {
+        ""root cause occurrence datetime"": ""2022-03-20 11:35:00"",
+        ""root cause component"": ""productcatalogservice"",
+        ""root cause reason"": ""container packet loss""
+    }
+}"
+6,"{
+    ""1"": {
+        ""root cause occurrence datetime"": ""2022-03-20 12:11:00"",
+        ""root cause component"": ""recommendationservice"",
+        ""root cause reason"": ""container CPU load""
+    },
+    ""2"": {
+        ""root cause occurrence datetime"": ""2022-03-20 12:11:00"",
+        ""root cause component"": ""recommendationservice"",
+        ""root cause reason"": ""container memory load""
+    }
+}"
+7,"{
+    ""1"": {
+        ""root cause occurrence datetime"": ""2022-03-20 12:11:00"",
+        ""root cause component"": ""recommendationservice"",
+        ""root cause reason"": ""container CPU load""
+    },
+    ""2"": {
+        ""root cause occurrence datetime"": ""2022-03-20 12:11:00"",
+        ""root cause component"": ""recommendationservice"",
+        ""root cause reason"": ""container memory load""
+    }
+}"
+8,"{
+    ""1"": {
+        ""root cause occurrence datetime"": ""2022-03-20 13:14:00"",
+        ""root cause component"": ""node-2"",
+        ""root cause reason"": ""node disk write I/O consumption""
+    }
+}"
+9,"{
+    ""1"": {
+        ""root cause occurrence datetime"": ""2022-03-20 13:40:00"",
+        ""root cause component"": ""node-4"",
+        ""root cause reason"": ""node CPU spike""
+    },
+    ""2"": {
+        ""root cause occurrence datetime"": ""2022-03-20 13:52:00"",
+        ""root cause component"": ""node-6"",
+        ""root cause reason"": ""node CPU spike""
+    }
+}"

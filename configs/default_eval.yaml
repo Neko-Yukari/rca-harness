@@ -1,0 +1,12 @@
+# Unified 5-Tool RCA Evaluation Harness Configuration
+llm:
+  base_url: "http://127.0.0.1:8000/v1"
+  api_key: "EMPTY"
+  model: "Qwen/Qwen3-14B-AWQ"
+  temperature: 0.0
+  max_tokens: 1024
+  timeout: 180.0
+agent:
+  type: "react"          # react | openrca_baseline | evirca
+  max_steps: 12
+  max_context_chars: 22000

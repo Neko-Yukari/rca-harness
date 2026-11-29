@@ -1,0 +1,108 @@
+query,answer,groundtruth,passed,failed,score,task_index
+"The cloud service system, cloudbed-1, experienced one failure within the time range of March 20, 2022, from 09:00 to 09:30. The specific component responsible for this failure and the underlying reason are currently unknown. You are tasked with identifying the root cause component and the root cause reason.","{
+    ""1"": {
+        ""root cause occurrence datetime"": ""2022-03-20 09:09:00"",
+        ""root cause component"": ""shippingservice-1"",
+        ""root cause reason"": ""container memory load""
+    }
+}","The only predicted root cause component is shippingservice-1
+The only predicted root cause reason is container read I/O load
+",['shippingservice-1'],['container read I/O load'],0.5,task_6
+"During the time range of March 20, 2022, from 09:30 to 10:00, the cloudbed-1 system experienced a single failure. The exact time of the root cause occurrence is currently unknown, which complicates the failure diagnosis process. Please identify the root cause occurrence datetime.","{
+    ""1"": {
+        ""root cause occurrence datetime"": ""2022-03-20 09:55:00"",
+        ""root cause component"": ""emailservice-0"",
+        ""root cause reason"": ""container memory load""
+    }
+}","The only root cause occurrence time is within 1 minutes (i.e., <=1min) of 2022-03-20 09:54:59
+",['2022-03-20 09:54:59'],[],1.0,task_1
+"The cloud service system, cloudbed-1, experienced a failure within the time range of March 20, 2022, from 10:00 to 10:30. However, the exact time when the root cause of the failure occurred is currently unknown. Please identify the root cause occurrence datetime.","{
+    ""1"": {
+        ""root cause occurrence datetime"": ""2022-03-20 10:09:00"",
+        ""root cause component"": ""node-3"",
+        ""root cause reason"": ""node CPU spike""
+    }
+}","The only root cause occurrence time is within 1 minutes (i.e., <=1min) of 2022-03-20 10:25:33
+",[],['2022-03-20 10:25:33'],0.0,task_1
+"The cloud service system, cloudbed-1, experienced a failure within the time range of March 20, 2022, from 10:30 to 11:00. The specific component that caused the root failure and the underlying reason for the failure are currently unknown. Please identify the root cause component and the root cause reason.","{
+    ""1"": {
+        ""root cause occurrence datetime"": ""2022-03-20 10:39:00"",
+        ""root cause component"": ""frontend2-0"",
+        ""root cause reason"": ""container memory load""
+    }
+}","The only predicted root cause component is node-1
+The only predicted root cause reason is node memory consumption
+",[],"['node memory consumption', 'node-1']",0.0,task_6
+"The cloud service system cloudbed-1 experienced one failure within the time range of March 20, 2022, from 11:00 to 11:30. The specific component responsible for this failure is currently unknown. You are tasked with identifying the root cause component.","{
+    ""1"": {
+        ""root cause occurrence datetime"": ""2022-03-20 11:20:00"",
+        ""root cause component"": ""shippingservice-1"",
+        ""root cause reason"": ""container memory load""
+    }
+}","The only predicted root cause component is shippingservice-1
+",['shippingservice-1'],[],1.0,task_3
+"The cloud service system, cloudbed-1, experienced a failure within the time range of March 20, 2022, from 11:30 to 12:00. The underlying reason for this failure is currently unknown. Please identify the root cause reason for the failure.","{
+    ""1"": {
+        ""root cause occurrence datetime"": ""2022-03-20 11:35:00"",
+        ""root cause component"": ""productcatalogservice"",
+        ""root cause reason"": ""container packet loss""
+    }
+}","The only predicted root cause reason is container network packet corruption
+",[],['container network packet corruption'],0.0,task_2
+"The cloud service system, cloudbed-1, encountered two failures within the time range of March 20, 2022, from 12:00 to 12:30. The exact component responsible for these failures and the underlying reasons are currently unknown. Your task is to identify the root cause component and the root cause reason.","{
+    ""1"": {
+        ""root cause occurrence datetime"": ""2022-03-20 12:11:00"",
+        ""root cause component"": ""recommendationservice"",
+        ""root cause reason"": ""container CPU load""
+    },
+    ""2"": {
+        ""root cause occurrence datetime"": ""2022-03-20 12:11:00"",
+        ""root cause component"": ""recommendationservice"",
+        ""root cause reason"": ""container memory load""
+    }
+}","The 1-th predicted root cause component is node-1
+The 1-th predicted root cause reason is node disk read I/O consumption
+The 2-th predicted root cause component is recommendationservice
+The 2-th predicted root cause reason is container CPU load
+","['recommendationservice', 'container CPU load']","['node-1', 'node disk read I/O consumption']",0.5,task_6
+"The cloud service system, cloudbed-1, experienced two failures within the time range of March 20, 2022, from 12:00 to 12:30. The specific components responsible for these failures and the underlying reasons are currently unknown. You are tasked with identifying the root cause component and the root cause reason.","{
+    ""1"": {
+        ""root cause occurrence datetime"": ""2022-03-20 12:11:00"",
+        ""root cause component"": ""recommendationservice"",
+        ""root cause reason"": ""container CPU load""
+    },
+    ""2"": {
+        ""root cause occurrence datetime"": ""2022-03-20 12:11:00"",
+        ""root cause component"": ""recommendationservice"",
+        ""root cause reason"": ""container memory load""
+    }
+}","The 1-th predicted root cause component is node-1
+The 1-th predicted root cause reason is node disk read I/O consumption
+The 2-th predicted root cause component is recommendationservice
+The 2-th predicted root cause reason is container CPU load
+","['recommendationservice', 'container CPU load']","['node-1', 'node disk read I/O consumption']",0.5,task_6
+"The cloud service system, cloudbed-1, experienced a single failure within the time range of March 20, 2022, from 13:00 to 13:30. The exact time of the root cause occurrence and the affected component are currently unknown. You are tasked with identifying the root cause occurrence datetime and the root cause component in this failure.","{
+    ""1"": {
+        ""root cause occurrence datetime"": ""2022-03-20 13:14:00"",
+        ""root cause component"": ""node-2"",
+        ""root cause reason"": ""node disk write I/O consumption""
+    }
+}","The only root cause occurrence time is within 1 minutes (i.e., <=1min) of 2022-03-20 13:13:19
+The only predicted root cause component is node-2
+","['node-2', '2022-03-20 13:13:19']",[],1.0,task_5
+"The system cloudbed-1 experienced two failures within the time range of March 20, 2022, from 13:30 to 14:00. The exact time of the root cause occurrence and the underlying reasons for these failures are currently unknown. Please identify the root cause occurrence datetime and the root cause reason.","{
+    ""1"": {
+        ""root cause occurrence datetime"": ""2022-03-20 13:40:00"",
+        ""root cause component"": ""node-4"",
+        ""root cause reason"": ""node CPU spike""
+    },
+    ""2"": {
+        ""root cause occurrence datetime"": ""2022-03-20 13:52:00"",
+        ""root cause component"": ""node-6"",
+        ""root cause reason"": ""node CPU spike""
+    }
+}","The 1-th root cause occurrence time is within 1 minutes (i.e., <=1min) of 2022-03-20 13:39:48
+The 1-th predicted root cause reason is node CPU load
+The 2-th root cause occurrence time is within 1 minutes (i.e., <=1min) of 2022-03-20 13:51:51
+The 2-th predicted root cause reason is node CPU load
+","['2022-03-20 13:39:48', '2022-03-20 13:51:51']",['node CPU load'],0.5,task_4
