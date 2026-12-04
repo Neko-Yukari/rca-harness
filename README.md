@@ -22,9 +22,9 @@
 | :--- | :--- | :---: | :--- |
 | **1. 核心文献精读** | 完成 10 篇必读文献及补充文献《ORCA-bench》阅读笔记，摸清方法与局限 | **已完成** | [docs/stage1_literature_notes.md](docs/stage1_literature_notes.md) |
 | **2. 三基准样本核查与五列对比表** | 手动核对 `OpenRCA`、`RCAEval`、`OpenRCA 2.0` 真实遥测与真值文件，列清系统、题数、模态、真值格式与官方指标算法 | **已完成** | [docs/stage1_benchmark_comparison.md](docs/stage1_benchmark_comparison.md) |
-| **3. 一页纸课题复述与框架设计草图** | 用自己的话复述三个研究问题，给出双基准统一评测框架与五工具接口设计 | **已完成（待老师确认）** | [docs/stage1_restatement_and_design.md](docs/stage1_restatement_and_design.md) |
+| **3. 一页纸课题复述与框架设计草图** | 用自己的话复述三个研究问题，给出双基准统一评测框架与五工具接口设计 | **已完成（待确认）** | [docs/stage1_restatement_and_design.md](docs/stage1_restatement_and_design.md) |
 | **4. 10 例环境跑通验真（`E01`）** | 10 例跑通零报错，得分与原仓库报告同量级，记录单题耗时与 Token 开销 | **已完成** | [results/E01_stage1_smoke10/](results/E01_stage1_smoke10/summary.csv) |
-| **5. 四项需冻结实验设定方案草案** | 按「怎么做、为什么、备选是什么」提前起草数据划分、自加指标公式、基线选型与训练超参方案供审阅 | **已起草（待老师确认）** | [docs/stage1_frozen_proposals.md](docs/stage1_frozen_proposals.md) |
+| **5. 四项需冻结实验设定方案草案** | 按「怎么做、为什么、备选是什么」提前起草数据划分、自加指标公式、基线选型与训练超参方案供审阅 | **已起草（待确认）** | [docs/stage1_frozen_proposals.md](docs/stage1_frozen_proposals.md) |
 
 ### 阶段一 10 例环境验真（`E01_stage1_smoke10`）实测摘要
 
