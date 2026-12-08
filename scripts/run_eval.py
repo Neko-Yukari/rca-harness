@@ -9,7 +9,7 @@ from pathlib import Path
 import pandas as pd
 
 from rca_eval.adapters import OpenRCA2Adapter, OpenRCAAdapter, RCAEvalAdapter
-from rca_eval.agents import EviRCABaseline, OpenAICompatClient, OpenRCAAgentBaseline, UnifiedReActAgent
+from rca_eval.agents import EviRCABaseline, OpenAICompatClient, OpenRCAAgentBaseline, PiRCAAgent, UnifiedReActAgent
 from rca_eval.evaluators import evaluate_openrca_dataset, evaluate_rcaeval_dataset
 
 
@@ -18,7 +18,7 @@ def main() -> None:
     parser.add_argument("--benchmark", required=True, choices=["openrca", "rcaeval", "openrca2"])
     parser.add_argument("--data-root", required=True, help="Path to benchmark dataset root directory.")
     parser.add_argument("--system", default="Market/cloudbed-1", help="Sub-system for OpenRCA (e.g. Market/cloudbed-1, Bank, Telecom).")
-    parser.add_argument("--agent", default="react", choices=["react", "openrca_baseline", "evirca"])
+    parser.add_argument("--agent", default="react", choices=["react", "openrca_baseline", "evirca", "pi"])
     parser.add_argument("--base-url", default="http://127.0.0.1:8000/v1")
     parser.add_argument("--model", default="Qwen/Qwen3-14B-AWQ")
     parser.add_argument("--temperature", type=float, default=0.0)
@@ -40,13 +40,22 @@ def main() -> None:
     if args.limit > 0:
         cases = cases[: args.limit]
 
-    llm = OpenAICompatClient(model=args.model, base_url=args.base_url, enable_thinking=False)
-    if args.agent == "react":
-        agent = UnifiedReActAgent(llm, max_steps=args.max_steps, temperature=args.temperature)
-    elif args.agent == "openrca_baseline":
-        agent = OpenRCAAgentBaseline(llm, temperature=args.temperature)
+    if args.agent == "pi":
+        agent = PiRCAAgent(
+            base_url=args.base_url,
+            model_name=args.model,
+            max_steps=args.max_steps,
+            temperature=args.temperature,
+            enable_thinking=False,
+        )
     else:
-        agent = EviRCABaseline(llm, temperature=args.temperature)
+        llm = OpenAICompatClient(model=args.model, base_url=args.base_url, enable_thinking=False)
+        if args.agent == "react":
+            agent = UnifiedReActAgent(llm, max_steps=args.max_steps, temperature=args.temperature)
+        elif args.agent == "openrca_baseline":
+            agent = OpenRCAAgentBaseline(llm, temperature=args.temperature)
+        else:
+            agent = EviRCABaseline(llm, temperature=args.temperature)
 
     out_dir = Path(args.out_dir)
     raw_dir = out_dir / "raw_predictions"

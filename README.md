@@ -45,7 +45,7 @@
   4. `query_traces(component, start_time, end_time, direction, only_anomalous)`：统计上下游调用延迟（p50/p95/max）与错误率，无调用链系统（如 `RE2-SS`）优雅降级；
   5. `get_topology(component)`：返回服务调用依赖有向边及 `Pod -> Node / Service` 归属关系。
 - **三基准数据适配器（`src/rca_eval/adapters/`）**：自动归一化秒/毫秒/微秒/纳秒时间戳与 `UTC+8` 时区，屏蔽 `OpenRCA`（多 cloudbed CSV）、`RCAEval`（Parquet/CSV 盲测去路径真值泄漏，支持剔除与 `Market` 同源的 `RE2-OB`）及 `OpenRCA 2.0`（Parquet + PAVE 因果图）底层格式差异。
-- **智能体与官方对齐评分器（`src/rca_eval/agents/`、`evaluators/`）**：提供极简多轮 `UnifiedReActAgent`、基线封装以及严格复现官方固定键序正则与 `±60 s` 全排列匹配的 `openrca_scorer` 和 `rcaeval_scorer`，均配有完整离线单元测试。
+- **智能体与官方对齐评分器（`src/rca_eval/agents/`、`evaluators/`）**：提供极简多轮 `UnifiedReActAgent`、`PiRCAAgent`（通过隔离扩展 `pi_extension/rca_tools.ts` 将同一套 5 工具只读 Harness 接入 `@earendil-works/pi-coding-agent`、`--agent pi` 运行）、基线封装以及严格复现官方固定键序正则与 `±60 s` 全排列匹配的 `openrca_scorer` 和 `rcaeval_scorer`，均配有完整离线单元测试。
 
 ---
 
@@ -58,7 +58,7 @@ rca-harness/
 ├── results/
 │   └── E01_stage1_smoke10/  # 阶段一 10 例环境跑通四件套归档
 ├── scripts/
-│   └── run_eval.py          # 统一五工具 Harness 命令行评测入口
+│   └── run_eval.py          # 统一五工具 Harness 命令行评测入口（支持 --agent react / pi / baseline）
 ├── src/rca_eval/            # Harness 核心库（schema, timeutil, tools, adapters/, agents/, evaluators/）
 ├── tests/                   # 适配器、五工具、评分器与 ReAct 循环单元测试
 └── pyproject.toml           # 包定义与 pytest 配置

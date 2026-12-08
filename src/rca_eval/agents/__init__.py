@@ -15,6 +15,7 @@ from rca_eval.agents.llm_client import (
     strip_thinking_tags,
     trim_messages_to_char_budget,
 )
+from rca_eval.agents.pi_agent import PiRCAAgent
 from rca_eval.agents.react_agent import UnifiedReActAgent
 
 __all__ = [
@@ -26,6 +27,7 @@ __all__ = [
     "LLMToolCall",
     "OpenAICompatClient",
     "OpenRCAAgentBaseline",
+    "PiRCAAgent",
     "UnifiedReActAgent",
     "classify_series_shape",
     "strip_thinking_tags",
