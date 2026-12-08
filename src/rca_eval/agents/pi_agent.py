@@ -346,6 +346,7 @@ class PiRCAAgent:
         temperature: float = 0.6,
         max_tokens: int = 1024,
         context_window: int = 16384,
+        max_context_chars: int = 22000,
         enable_thinking: bool = False,
         system_prompt: str = SYSTEM_PROMPT,
         timeout_seconds: float = 240.0,
@@ -359,6 +360,7 @@ class PiRCAAgent:
         self.temperature = float(temperature)
         self.max_tokens = int(max_tokens)
         self.context_window = int(context_window)
+        self.max_context_chars = int(max_context_chars)
         self.enable_thinking = bool(enable_thinking)
         self.system_prompt = system_prompt
         self.timeout_seconds = float(timeout_seconds)
@@ -402,6 +404,7 @@ class PiRCAAgent:
             env["RCA_SEED"] = str(int(seed))
             env["RCA_MAX_TOKENS"] = str(self.max_tokens)
             env["RCA_CONTEXT_WINDOW"] = str(self.context_window)
+            env["RCA_MAX_CONTEXT_CHARS"] = str(self.max_context_chars)
             env["RCA_ENABLE_THINKING"] = "1" if self.enable_thinking else "0"
 
             cmd = [
@@ -447,7 +450,7 @@ class PiRCAAgent:
                     f"pi exited with code {proc.returncode}: "
                     f"error={parsed['error_message']!r} stderr={proc.stderr.strip()[:500]}"
                 )
-            if parsed["stop_reason"] in {"error", "aborted"} and not parsed["final_raw_text"]:
+            if parsed["stop_reason"] in {"error", "aborted"}:
                 raise RuntimeError(
                     f"pi stopped with reason={parsed['stop_reason']}: {parsed['error_message']}"
                 )

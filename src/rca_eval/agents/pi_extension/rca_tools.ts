@@ -56,6 +56,92 @@ async function callToolboxBridge(
   };
 }
 
+function readMessageText(msg: Record<string, unknown>): string {
+  const c = msg.content;
+  if (typeof c === "string") return c;
+  if (Array.isArray(c)) {
+    const parts: string[] = [];
+    for (const part of c) {
+      if (part && typeof part === "object" && (part as Record<string, unknown>).type === "text") {
+        const txt = (part as Record<string, unknown>).text;
+        if (typeof txt === "string") parts.push(txt);
+      }
+    }
+    return parts.join("\n");
+  }
+  return "";
+}
+
+function writeMessageText(msg: Record<string, unknown>, text: string): Record<string, unknown> {
+  const copy: Record<string, unknown> = { ...msg };
+  if (typeof msg.content === "string" || msg.content == null) {
+    copy.content = text;
+  } else if (Array.isArray(msg.content)) {
+    copy.content = [{ type: "text", text }];
+  }
+  return copy;
+}
+
+function messageCharLen(msg: Record<string, unknown>): number {
+  let len = readMessageText(msg).length;
+  if (Array.isArray(msg.tool_calls)) {
+    len += JSON.stringify(msg.tool_calls).length;
+  }
+  return len;
+}
+
+function trimMessagesToCharBudget(
+  messages: unknown[],
+  maxContextChars = 22000,
+  keepRecentMessages = 4,
+  compressedToolChars = 260,
+): Record<string, unknown>[] {
+  const out: Record<string, unknown>[] = messages.map((m) =>
+    m && typeof m === "object" ? { ...(m as Record<string, unknown>) } : {},
+  );
+  if (maxContextChars <= 0 || out.length === 0) return out;
+
+  let total = out.reduce((acc, m) => acc + messageCharLen(m), 0);
+  if (total <= maxContextChars) return out;
+
+  const protectedTail = Math.max(0, out.length - keepRecentMessages);
+
+  // Pass 1: compress older tool / executor observation messages
+  for (let idx = 2; idx < protectedTail && total > maxContextChars; idx += 1) {
+    const role = String(out[idx].role ?? "").toLowerCase();
+    const content = readMessageText(out[idx]);
+    const isObs = role === "tool" || content.startsWith("Executor observation:");
+    if (isObs && content.length > compressedToolChars + 40) {
+      const nextText = `${content.slice(0, compressedToolChars)}...[compressed]`;
+      total -= content.length - nextText.length;
+      out[idx] = writeMessageText(out[idx], nextText);
+    }
+  }
+
+  // Pass 2: compress remaining middle messages if still above budget
+  for (let idx = 2; idx < protectedTail && total > maxContextChars; idx += 1) {
+    const content = readMessageText(out[idx]);
+    if (content.length > 160) {
+      const nextText = `${content.slice(0, 120)}...[compressed]`;
+      total -= content.length - nextText.length;
+      out[idx] = writeMessageText(out[idx], nextText);
+    }
+  }
+
+  // Pass 3: last-resort compress recent tail tool outputs
+  for (let idx = protectedTail; idx < out.length && total > maxContextChars; idx += 1) {
+    const role = String(out[idx].role ?? "").toLowerCase();
+    const content = readMessageText(out[idx]);
+    if (role === "tool" && content.length > compressedToolChars + 40) {
+      const nextText = `${content.slice(0, compressedToolChars)}...[compressed]`;
+      total -= content.length - nextText.length;
+      out[idx] = writeMessageText(out[idx], nextText);
+    }
+  }
+
+  return out;
+}
+
 export default function (pi: ExtensionAPI) {
   const baseUrl = process.env.RCA_VLLM_BASE_URL || "http://127.0.0.1:8000/v1";
   const apiKey = process.env.RCA_VLLM_API_KEY || "EMPTY";
@@ -72,6 +158,10 @@ export default function (pi: ExtensionAPI) {
   const contextWindow = Math.max(
     2048,
     Math.floor(parseNumberEnv(process.env.RCA_CONTEXT_WINDOW, 16384)),
+  );
+  const maxContextChars = Math.max(
+    0,
+    Math.floor(parseNumberEnv(process.env.RCA_MAX_CONTEXT_CHARS, 22000)),
   );
   const enableThinking = parseBoolEnv(process.env.RCA_ENABLE_THINKING, false);
 
@@ -305,6 +395,9 @@ export default function (pi: ExtensionAPI) {
       enable_thinking: enableThinking,
       preserve_thinking: false,
     };
+    if (Array.isArray(payload.messages) && maxContextChars > 0) {
+      payload.messages = trimMessagesToCharBudget(payload.messages, maxContextChars);
+    }
     if (budgetForced) {
       delete payload.tools;
       delete payload.tool_choice;
