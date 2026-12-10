@@ -90,6 +90,17 @@ function messageCharLen(msg: Record<string, unknown>): number {
   return len;
 }
 
+function stripHistoricalReasoning(messages: unknown[]): Record<string, unknown>[] {
+  return messages.map((m) => {
+    if (!m || typeof m !== "object") return {};
+    const copy: Record<string, unknown> = { ...(m as Record<string, unknown>) };
+    delete copy.reasoning_content;
+    delete copy.reasoning;
+    delete copy.reasoning_text;
+    return copy;
+  });
+}
+
 function trimMessagesToCharBudget(
   messages: unknown[],
   maxContextChars = 22000,
@@ -395,8 +406,10 @@ export default function (pi: ExtensionAPI) {
       enable_thinking: enableThinking,
       preserve_thinking: false,
     };
-    if (Array.isArray(payload.messages) && maxContextChars > 0) {
-      payload.messages = trimMessagesToCharBudget(payload.messages, maxContextChars);
+    if (Array.isArray(payload.messages)) {
+      const cleaned = stripHistoricalReasoning(payload.messages);
+      payload.messages =
+        maxContextChars > 0 ? trimMessagesToCharBudget(cleaned, maxContextChars) : cleaned;
     }
     if (budgetForced) {
       delete payload.tools;

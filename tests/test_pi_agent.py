@@ -77,6 +77,16 @@ class _MockOpenAISSE:
                         "model": req_json.get("model", "student"),
                         "choices": [{"index": 0, "delta": {"role": "assistant", "content": ""}, "finish_reason": None}],
                     }
+                    chunks.append(f"data: {json.dumps(c1)}\n\n")
+                    if step.get("reasoning_content"):
+                        cr = {
+                            "id": f"chatcmpl-{len(mock.requests)}",
+                            "object": "chat.completion.chunk",
+                            "created": 1700000000,
+                            "model": req_json.get("model", "student"),
+                            "choices": [{"index": 0, "delta": {"reasoning_content": str(step["reasoning_content"])}, "finish_reason": None}],
+                        }
+                        chunks.append(f"data: {json.dumps(cr)}\n\n")
                     c2 = {
                         "id": f"chatcmpl-{len(mock.requests)}",
                         "object": "chat.completion.chunk",
@@ -112,7 +122,6 @@ class _MockOpenAISSE:
                     }
                     chunks.extend(
                         [
-                            f"data: {json.dumps(c1)}\n\n",
                             f"data: {json.dumps(c2)}\n\n",
                             f"data: {json.dumps(c3)}\n\n",
                             "data: [DONE]\n\n",
@@ -125,7 +134,24 @@ class _MockOpenAISSE:
                         "object": "chat.completion.chunk",
                         "created": 1700000000,
                         "model": req_json.get("model", "student"),
-                        "choices": [{"index": 0, "delta": {"role": "assistant", "content": text}, "finish_reason": None}],
+                        "choices": [{"index": 0, "delta": {"role": "assistant", "content": ""}, "finish_reason": None}],
+                    }
+                    chunks.append(f"data: {json.dumps(c1)}\n\n")
+                    if step.get("reasoning_content"):
+                        cr = {
+                            "id": f"chatcmpl-{len(mock.requests)}",
+                            "object": "chat.completion.chunk",
+                            "created": 1700000000,
+                            "model": req_json.get("model", "student"),
+                            "choices": [{"index": 0, "delta": {"reasoning_content": str(step["reasoning_content"])}, "finish_reason": None}],
+                        }
+                        chunks.append(f"data: {json.dumps(cr)}\n\n")
+                    ct = {
+                        "id": f"chatcmpl-{len(mock.requests)}",
+                        "object": "chat.completion.chunk",
+                        "created": 1700000000,
+                        "model": req_json.get("model", "student"),
+                        "choices": [{"index": 0, "delta": {"content": text}, "finish_reason": None}],
                     }
                     c2 = {
                         "id": f"chatcmpl-{len(mock.requests)}",
@@ -137,7 +163,7 @@ class _MockOpenAISSE:
                     }
                     chunks.extend(
                         [
-                            f"data: {json.dumps(c1)}\n\n",
+                            f"data: {json.dumps(ct)}\n\n",
                             f"data: {json.dumps(c2)}\n\n",
                             "data: [DONE]\n\n",
                         ]
@@ -372,3 +398,61 @@ def test_pi_agent_max_steps_budget_forces_final_decision(synthetic_incident_adap
     assert "Investigation budget reached" in json.dumps(second_req["messages"])
     assert len(traj.evidence_steps) == 1
     assert traj.decision_output.predicted_root_causes[0].component == "inventory-db"
+
+
+@pytest.mark.skipif(not _pi_is_available(), reason="pi CLI is not installed on this machine")
+def test_pi_live_enable_thinking_parity(synthetic_incident_adapter) -> None:
+    adapter, case = synthetic_incident_adapter
+    final_decision = json.dumps(
+        {
+            "root_causes": [
+                {
+                    "occurrence_datetime": "2025-05-01 14:05:00",
+                    "component": "inventory-db",
+                    "reason": "High Disk Space Usage",
+                }
+            ],
+            "ranked_components": ["inventory-db", "payment-service"],
+            "reasoning": "Disk pressure verified.",
+        }
+    )
+    script = [
+        {
+            "reasoning_content": "First check available services via list_services.",
+            "tool_call": {"id": "call_1", "name": "list_services", "arguments": {}},
+        },
+        {
+            "reasoning_content": "Service list confirmed inventory-db; emit final answer.",
+            "content": final_decision,
+        },
+    ]
+
+    with _MockOpenAISSE(script) as mock_llm:
+        agent = PiRCAAgent(
+            base_url=mock_llm.base_url,
+            api_key="EMPTY",
+            model_name="student",
+            max_steps=6,
+            temperature=0.6,
+            max_tokens=2048,
+            enable_thinking=True,
+            timeout_seconds=60.0,
+        )
+        traj = agent.run_case(adapter, case, seed=3)
+
+    assert len(mock_llm.requests) == 2
+    for req in mock_llm.requests:
+        assert req["chat_template_kwargs"] == {
+            "enable_thinking": True,
+            "preserve_thinking": False,
+        }
+    # Turn 2 must NOT replay historical reasoning_content from Turn 1
+    turn2_serialized = json.dumps(mock_llm.requests[1]["messages"], ensure_ascii=False)
+    assert "reasoning_content" not in turn2_serialized
+    assert "First check available services" not in turn2_serialized
+
+    assert traj.metadata["enable_thinking"] is True
+    assert traj.metadata["thinking_chars_total"] > 0
+    assert any(m.get("thinking_chars", 0) > 0 for m in traj.messages)
+    assert traj.decision_output.predicted_root_causes[0].component == "inventory-db"
+    assert traj.decision_output.predicted_root_causes[0].reason == "High Disk Space Usage"

@@ -222,6 +222,16 @@ def _simplify_pi_message(msg: dict[str, Any]) -> dict[str, Any]:
     elif isinstance(msg.get("content"), str):
         simplified["content"] = msg["content"]
     if isinstance(msg.get("content"), list):
+        thinking_blocks = [
+            b
+            for b in msg["content"]
+            if isinstance(b, dict) and b.get("type") == "thinking"
+        ]
+        if thinking_blocks:
+            simplified["thinking_blocks"] = len(thinking_blocks)
+            simplified["thinking_chars"] = sum(
+                len(str(b.get("thinking") or "")) for b in thinking_blocks
+            )
         tool_calls = [
             {"id": b.get("id"), "name": b.get("name"), "arguments": b.get("arguments")}
             for b in msg["content"]
@@ -318,10 +328,16 @@ def parse_pi_json_events(jsonl_text: str) -> dict[str, Any]:
                         if seen_assistant_messages > 0 or txt:
                             break
 
+    thinking_chars_total = sum(
+        int(m.get("thinking_chars") or 0)
+        for m in final_messages
+        if isinstance(m, dict)
+    )
     return {
         "final_raw_text": latest_assistant_text,
         "usage": usage_totals,
         "pi_turns": pi_turns,
+        "thinking_chars_total": thinking_chars_total,
         "tool_execution_count": tool_execution_count,
         "tool_errors": tool_errors,
         "stop_reason": last_stop_reason,
@@ -416,7 +432,7 @@ class PiRCAAgent:
                 "--model",
                 self.model_name,
                 "--thinking",
-                "on" if self.enable_thinking else "off",
+                "medium" if self.enable_thinking else "off",
                 "--system-prompt",
                 str(sys_prompt_path),
                 "-ne",
@@ -473,6 +489,8 @@ class PiRCAAgent:
             elapsed_seconds=round(time.perf_counter() - t0, 3),
             metadata={
                 "harness": "pi-coding-agent",
+                "enable_thinking": self.enable_thinking,
+                "thinking_chars_total": parsed["thinking_chars_total"],
                 "pi_returncode": proc.returncode,
                 "pi_turns": parsed["pi_turns"],
                 "tool_execution_count": parsed["tool_execution_count"],

@@ -9,11 +9,14 @@ from dataclasses import dataclass, field
 from typing import Any, Optional, Protocol
 
 _THINK_BLOCK_RE = re.compile(r"<think>[\s\S]*?</think>", re.IGNORECASE)
+_UNCLOSED_THINK_RE = re.compile(r"<think>[\s\S]*$", re.IGNORECASE)
 
 
 def strip_thinking_tags(text: str) -> str:
-    """Remove Qwen3/Qwen3.8 ``<think>...</think>`` blocks before JSON/tool parsing."""
-    return _THINK_BLOCK_RE.sub("", str(text or "")).strip()
+    """Remove Qwen3/Qwen3.8 ``<think>...</think>`` blocks (closed or unclosed) before JSON/tool parsing."""
+    cleaned = _THINK_BLOCK_RE.sub("", str(text or ""))
+    cleaned = _UNCLOSED_THINK_RE.sub("", cleaned)
+    return cleaned.strip()
 
 
 @dataclass
@@ -30,6 +33,7 @@ class LLMResponse:
     usage: dict[str, int] = field(default_factory=dict)
     raw_content: str = ""
     finish_reason: str = "stop"
+    reasoning_content: str = ""
 
 
 class LLMClient(Protocol):
@@ -137,7 +141,7 @@ def _is_non_retryable_bad_request(exc: Exception) -> bool:
 
 
 class OpenAICompatClient:
-    """OpenAI-compatible client targeting local/remote vLLM servers or hosted APIs."""
+    """OpenAI-compatible client targeting local/Colab vLLM servers or hosted APIs."""
 
     def __init__(
         self,
@@ -184,8 +188,7 @@ class OpenAICompatClient:
             kwargs["tool_choice"] = "auto"
 
         eb = dict(self.extra_body)
-        if not self.enable_thinking:
-            eb.setdefault("chat_template_kwargs", {"enable_thinking": False})
+        eb.setdefault("chat_template_kwargs", {"enable_thinking": bool(self.enable_thinking)})
         if eb:
             kwargs["extra_body"] = eb
 
@@ -196,6 +199,7 @@ class OpenAICompatClient:
                 choice = resp.choices[0]
                 msg = choice.message
                 raw_text = msg.content or ""
+                reasoning_text = str(getattr(msg, "reasoning_content", None) or getattr(msg, "reasoning", None) or "")
                 clean_text = strip_thinking_tags(raw_text)
 
                 parsed_calls: list[LLMToolCall] = []
@@ -223,6 +227,7 @@ class OpenAICompatClient:
                     usage=usage_dict,
                     raw_content=raw_text,
                     finish_reason=str(choice.finish_reason or "stop"),
+                    reasoning_content=reasoning_text,
                 )
             except Exception as exc:
                 if _is_non_retryable_bad_request(exc):

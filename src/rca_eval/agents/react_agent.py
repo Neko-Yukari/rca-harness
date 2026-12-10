@@ -259,6 +259,7 @@ class UnifiedReActAgent:
 
         evidence_steps: list[ToolCallRecord] = []
         usage_totals = {"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0}
+        thinking_chars_total = 0
         final_raw_text = ""
 
         for _ in range(self.max_steps):
@@ -274,6 +275,7 @@ class UnifiedReActAgent:
             )
             for k in usage_totals:
                 usage_totals[k] += int(resp.usage.get(k, 0))
+            thinking_chars_total += len(getattr(resp, "reasoning_content", "") or "")
 
             tool_calls = resp.tool_calls or parse_text_tool_calls(resp.content)
             if not tool_calls:
@@ -329,6 +331,7 @@ class UnifiedReActAgent:
             )
             for k in usage_totals:
                 usage_totals[k] += int(resp.usage.get(k, 0))
+            thinking_chars_total += len(getattr(resp, "reasoning_content", "") or "")
             final_raw_text = resp.content
             messages.append({"role": "assistant", "content": resp.content})
 
@@ -346,5 +349,8 @@ class UnifiedReActAgent:
             messages=messages,
             usage=usage_totals,
             elapsed_seconds=round(time.perf_counter() - t0, 3),
-            metadata={},
+            metadata={
+                "enable_thinking": getattr(self.llm, "enable_thinking", None),
+                "thinking_chars_total": thinking_chars_total,
+            },
         )
